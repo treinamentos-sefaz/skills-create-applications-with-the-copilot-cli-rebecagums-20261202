@@ -17,6 +17,24 @@
  * Obs.: em shells, use "*" entre aspas ou prefira "x"/"multiplication".
  */
 
+function modulo(a, b) {
+  if (b === 0) {
+    throw new Error('Módulo por zero não é permitido.');
+  }
+  return a % b;
+}
+
+function power(base, exponent) {
+  return Math.pow(base, exponent);
+}
+
+function squareRoot(n) {
+  if (n < 0) {
+    throw new Error('Raiz quadrada de número negativo não é permitida.');
+  }
+  return Math.sqrt(n);
+}
+
 const operations = {
   addition: (a, b) => a + b,
   subtraction: (a, b) => a - b,
@@ -27,6 +45,8 @@ const operations = {
     }
     return a / b;
   },
+  modulo,
+  power,
 };
 
 const aliases = {
@@ -73,4 +93,4 @@ if (require.main === module) {
   main();
 }
 
-module.exports = { calculate, operations };
+module.exports = { calculate, operations, modulo, power, squareRoot };

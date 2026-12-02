@@ -1,6 +1,6 @@
 const { execFileSync, spawnSync } = require('child_process');
 const path = require('path');
-const { calculate, operations } = require('../calculator');
+const { calculate, operations, modulo, power, squareRoot } = require('../calculator');
 
 const CLI = path.join(__dirname, '..', 'calculator.js');
 
@@ -128,5 +128,90 @@ describe('CLI', () => {
     const r = run('a', '+', '1');
     expect(r.status).toBe(1);
     expect(r.stderr).toContain('Entrada numérica inválida');
+  });
+});
+
+describe('modulo', () => {
+  test.each([
+    [5, 2, 1],
+    [10, 3, 1],
+    [10, 5, 0],
+    [2, 5, 2],
+    [-5, 2, -1],
+    [5, -2, 1],
+    [5.5, 2, 1.5],
+    [0, 3, 0],
+  ])('%p %% %p = %p', (a, b, expected) => {
+    expect(modulo(a, b)).toBe(expected);
+  });
+
+  test('módulo por zero lança erro', () => {
+    expect(() => modulo(5, 0)).toThrow('Módulo por zero');
+  });
+
+  test('disponível via calculate', () => {
+    expect(calculate(5, 'modulo', 2)).toBe(1);
+  });
+});
+
+describe('power', () => {
+  test.each([
+    [2, 3, 8],
+    [5, 0, 1],
+    [0, 0, 1],
+    [0, 5, 0],
+    [-2, 3, -8],
+    [-2, 2, 4],
+    [2, -2, 0.25],
+    [4, 0.5, 2],
+    [1, 1000, 1],
+  ])('%p ^ %p = %p', (base, exp, expected) => {
+    expect(power(base, exp)).toBe(expected);
+  });
+
+  test('base negativa com expoente fracionário resulta em NaN', () => {
+    expect(power(-8, 0.5)).toBeNaN();
+  });
+
+  test('disponível via calculate', () => {
+    expect(calculate(2, 'power', 3)).toBe(8);
+  });
+});
+
+describe('squareRoot', () => {
+  test.each([
+    [16, 4],
+    [0, 0],
+    [1, 1],
+    [2.25, 1.5],
+    [100, 10],
+  ])('√%p = %p', (n, expected) => {
+    expect(squareRoot(n)).toBe(expected);
+  });
+
+  test('raiz de não-quadrado perfeito é aproximada', () => {
+    expect(squareRoot(2)).toBeCloseTo(1.41421356);
+  });
+
+  test.each([[-1], [-16], [-0.01]])('número negativo %p lança erro', (n) => {
+    expect(() => squareRoot(n)).toThrow('Raiz quadrada de número negativo');
+  });
+});
+
+describe('CLI - novas operações', () => {
+  const runCli = (...args) => spawnSync('node', [CLI, ...args], { encoding: 'utf8' });
+
+  test('modulo 5 2 → 1', () => {
+    expect(runCli('5', 'modulo', '2').stdout.trim()).toBe('1');
+  });
+
+  test('power 2 3 → 8', () => {
+    expect(runCli('2', 'power', '3').stdout.trim()).toBe('8');
+  });
+
+  test('modulo por zero sai com código 1', () => {
+    const r = runCli('5', 'modulo', '0');
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain('Módulo por zero');
   });
 });

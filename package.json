@@ -1,0 +1,23 @@
+{
+  "name": "skills-create-applications-with-the-copilot-cli-rebecagums-20261202",
+  "version": "1.0.0",
+  "description": "<img src=\"https://octodex.github.com/images/Professortocat_v2.png\" align=\"right\" height=\"200px\" />",
+  "main": "index.js",
+  "scripts": {
+    "test": "jest"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/treinamentos-sefaz/skills-create-applications-with-the-copilot-cli-rebecagums-20261202.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/treinamentos-sefaz/skills-create-applications-with-the-copilot-cli-rebecagums-20261202/issues"
+  },
+  "homepage": "https://github.com/treinamentos-sefaz/skills-create-applications-with-the-copilot-cli-rebecagums-20261202#readme",
+  "devDependencies": {
+    "jest": "^30.5.2"
+  }
+}

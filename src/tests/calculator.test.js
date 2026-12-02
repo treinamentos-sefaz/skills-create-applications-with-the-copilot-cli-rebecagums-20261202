@@ -64,6 +64,46 @@ describe('division', () => {
   });
 });
 
+describe('novas operações', () => {
+  test.each([
+    [10, 3, 1],
+    [-10, 3, -1],
+    [0, 3, 0],
+  ])('modulo de %p por %p é %p', (a, b, expected) => {
+    expect(operations.modulo(a, b)).toBe(expected);
+  });
+
+  test('modulo por zero lança erro', () => {
+    expect(() => operations.modulo(1, 0)).toThrow('Módulo por zero');
+    expect(() => calculate(0, '%', 0)).toThrow('Módulo por zero');
+  });
+
+  test('potência aceita expoentes negativos e fracionários', () => {
+    expect(operations.power(2, -2)).toBe(0.25);
+    expect(calculate(9, 'exponentiation', 0.5)).toBe(3);
+    expect(calculate(2, '^', 3)).toBe(8);
+    expect(calculate(2, '**', 3)).toBe(8);
+  });
+
+  test('potência rejeita resultados não reais ou não finitos', () => {
+    expect(() => operations.power(-1, 0.5)).toThrow('Resultado inválido');
+    expect(() => calculate(0, 'power', -1)).toThrow('Resultado inválido');
+    expect(() => calculate(1e308, 'power', 2)).toThrow('Resultado inválido');
+  });
+
+  test('raiz quadrada aceita zero e números positivos', () => {
+    expect(operations.squareRoot(0)).toBe(0);
+    expect(calculate('9', 'squareRoot')).toBe(3);
+    expect(operations.squareRoot(2)).toBeCloseTo(Math.SQRT2);
+  });
+
+  test('raiz quadrada rejeita número negativo, inválido ou operando extra', () => {
+    expect(() => operations.squareRoot(-1)).toThrow('Raiz quadrada de número negativo');
+    expect(() => calculate('abc', 'squareRoot')).toThrow('Entrada numérica inválida');
+    expect(() => calculate(9, 'squareRoot', 2)).toThrow('apenas um número');
+  });
+});
+
 describe('calculate', () => {
   test('exemplos da imagem', () => {
     expect(calculate(2, '+', 3)).toBe(5);
@@ -85,7 +125,7 @@ describe('calculate', () => {
   });
 
   test('rejeita operação desconhecida', () => {
-    expect(() => calculate(1, '%', 2)).toThrow('Operação não suportada');
+    expect(() => calculate(1, 'desconhecida', 2)).toThrow('Operação não suportada');
   });
 
   test.each([['abc'], [''], [' '], ['NaN'], ['Infinity']])(
@@ -128,5 +168,26 @@ describe('CLI', () => {
     const r = run('a', '+', '1');
     expect(r.status).toBe(1);
     expect(r.stderr).toContain('Entrada numérica inválida');
+  });
+
+  test.each([
+    [['10', '%', '3'], '1'],
+    [['2', 'power', '3'], '8'],
+    [['9', 'squareRoot'], '3'],
+  ])('executa nova operação %p', (args, expected) => {
+    const r = run(...args);
+    expect(r.status).toBe(0);
+    expect(r.stdout.trim()).toBe(expected);
+  });
+
+  test.each([
+    [['1', '%', '0'], 'Módulo por zero'],
+    [['-1', 'squareRoot'], 'Raiz quadrada de número negativo'],
+    [['-1', 'power', '0.5'], 'Resultado inválido'],
+    [['9', 'squareRoot', '2'], 'apenas um número'],
+  ])('reporta erro para %p', (args, message) => {
+    const r = run(...args);
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain(message);
   });
 });
